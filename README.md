@@ -24,7 +24,7 @@ langitku/
 ├── css/
 │   └── style.css
 ├── js/
-│   └── script.js
+│   └── main.js
 └── assets/
 ```
 
