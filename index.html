@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="id" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LangitKita - Pemantau Cuaca & Kualitas Udara</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { darkMode: "class" };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body
+    class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300 font-sans flex flex-col justify-between selection:bg-blue-500 selection:text-white"
+  >
+    <div>
+      <header
+        class="border-b border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 backdrop-blur sticky top-0 z-50"
+      >
+        <div
+          class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between"
+        >
+          <div
+            class="flex items-center gap-2.5 font-bold text-xl text-blue-600 dark:text-blue-400"
+          >
+            <i data-lucide="cloud-sun" class="w-7 h-7"></i>
+            <span class="tracking-tight"
+              >Langit<span class="text-slate-800 dark:text-slate-100"
+                >Kita</span
+              ></span
+            >
+          </div>
+          <button
+            id="themeToggle"
+            class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition"
+            aria-label="Toggle Theme"
+          >
+            <i data-lucide="sun" class="hidden dark:block text-amber-400"></i>
+            <i data-lucide="moon" class="block dark:hidden text-slate-600"></i>
+          </button>
+        </div>
+      </header>
+
+      <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6">
+        <section class="space-y-3">
+          <div class="relative flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <i
+                data-lucide="search"
+                class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 z-10"
+              ></i>
+              <input
+                type="text"
+                id="cityInput"
+                placeholder="Cari kota, pulau, atau wilayah (misal: Bali, Jakarta, Balikpapan)..."
+                autocomplete="off"
+                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm text-sm sm:text-base"
+              />
+
+              <ul
+                id="searchResults"
+                class="hidden absolute left-0 right-0 top-14 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl z-50 max-h-60 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700/50"
+              ></ul>
+            </div>
+
+            <button
+              id="geoBtn"
+              class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-xl transition flex items-center justify-center gap-2 font-medium shadow-sm text-sm sm:text-base shrink-0"
+            >
+              <i data-lucide="map-pin" class="w-5 h-5"></i>
+              <span>Lokasi Saya</span>
+            </button>
+          </div>
+
+          <div
+            class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 overflow-x-auto pb-1"
+          >
+            <span class="flex items-center gap-1 font-semibold shrink-0"
+              ><i
+                data-lucide="star"
+                class="w-3.5 h-3.5 text-amber-400 fill-amber-400"
+              ></i>
+              Favorit:</span
+            >
+            <div id="favoritesList" class="flex gap-2"></div>
+          </div>
+        </section>
+
+        <div
+          id="weatherAlert"
+          class="hidden p-4 rounded-xl border border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-200 flex items-start gap-3"
+        >
+          <i
+            data-lucide="triangle-alert"
+            class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"
+          ></i>
+          <div class="text-sm">
+            <p class="font-bold" id="alertTitle">Peringatan Cuaca</p>
+            <p id="alertBody" class="mt-0.5 text-xs">---</p>
+          </div>
+        </div>
+
+        <div
+          id="statusMessage"
+          class="hidden text-center py-8 text-slate-500 dark:text-slate-400"
+        >
+          <p id="statusText">Memuat data...</p>
+        </div>
+
+        <div id="dashboard" class="space-y-6">
+          <!-- Row 1: Weather & AQI -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div
+              class="md:col-span-2 bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-100 dark:border-slate-700/50 shadow-sm flex flex-col justify-between"
+            >
+              <div>
+                <div class="flex justify-between items-start">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h2 id="cityName" class="text-2xl sm:text-3xl font-bold">
+                        ---
+                      </h2>
+                      <button
+                        id="bookmarkBtn"
+                        class="text-slate-300 hover:text-amber-400 transition"
+                        title="Simpan ke Favorit"
+                      >
+                        <i data-lucide="star" class="w-6 h-6"></i>
+                      </button>
+                    </div>
+                    <p
+                      id="regionInfo"
+                      class="text-xs text-blue-500 font-medium mt-0.5"
+                    >
+                      ---
+                    </p>
+                    <p
+                      id="weatherDesc"
+                      class="text-slate-500 dark:text-slate-400 capitalize mt-1"
+                    >
+                      ---
+                    </p>
+                  </div>
+                  <span id="weatherIcon" class="text-5xl sm:text-6xl">☀️</span>
+                </div>
+                <div class="mt-6 flex items-baseline gap-2">
+                  <span id="temp" class="text-5xl sm:text-6xl font-extrabold"
+                    >--</span
+                  >
+                  <span
+                    class="text-2xl sm:text-3xl font-semibold text-slate-400"
+                    >°C</span
+                  >
+                </div>
+              </div>
+
+              <div
+                class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-6 border-t border-slate-100 dark:border-slate-700/50 text-sm"
+              >
+                <div class="flex items-center gap-2">
+                  <i
+                    data-lucide="droplets"
+                    class="text-blue-500 w-5 h-5 shrink-0"
+                  ></i>
+                  <div>
+                    <p class="text-slate-400 text-xs">Kelembapan</p>
+                    <p id="humidity" class="font-semibold">--%</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <i
+                    data-lucide="wind"
+                    class="text-teal-500 w-5 h-5 shrink-0"
+                  ></i>
+                  <div>
+                    <p class="text-slate-400 text-xs">Angin</p>
+                    <p id="windSpeed" class="font-semibold">-- km/h</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <i
+                    data-lucide="umbrella"
+                    class="text-indigo-500 w-5 h-5 shrink-0"
+                  ></i>
+                  <div>
+                    <p class="text-slate-400 text-xs">Peluang Hujan</p>
+                    <p id="pop" class="font-semibold">--%</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <i
+                    data-lucide="eye"
+                    class="text-amber-500 w-5 h-5 shrink-0"
+                  ></i>
+                  <div>
+                    <p class="text-slate-400 text-xs">Jarak Pandang</p>
+                    <p id="visibility" class="font-semibold">-- km</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-100 dark:border-slate-700/50 shadow-sm flex flex-col justify-between"
+            >
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="font-semibold text-lg flex items-center gap-2">
+                    <i data-lucide="activity" class="text-emerald-500"></i>
+                    Kualitas Udara
+                  </h3>
+                  <span
+                    id="aqiSourceBadge"
+                    class="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400"
+                    >---</span
+                  >
+                </div>
+                <p
+                  id="aqiStationName"
+                  class="text-[11px] text-slate-400 mb-2 truncate"
+                >
+                  ---
+                </p>
+
+                <div class="text-center py-2">
+                  <div
+                    id="aqiBadge"
+                    class="inline-block px-4 py-2 rounded-xl text-white font-bold text-lg mb-2 bg-gray-400"
+                  >
+                    AQI: <span id="aqiValue">--</span>
+                  </div>
+                  <p id="aqiStatus" class="font-semibold text-lg">---</p>
+                  <p id="aqiAdvice" class="text-xs text-slate-400 mt-1">---</p>
+                </div>
+              </div>
+
+              <div
+                class="grid grid-cols-2 gap-3 text-xs pt-4 border-t border-slate-100 dark:border-slate-700/50 text-slate-500 dark:text-slate-400"
+              >
+                <div>
+                  PM2.5:
+                  <span
+                    id="pm25"
+                    class="font-semibold text-slate-700 dark:text-slate-200"
+                    >--</span
+                  >
+                  µg/m³
+                </div>
+                <div>
+                  PM10:
+                  <span
+                    id="pm10"
+                    class="font-semibold text-slate-700 dark:text-slate-200"
+                    >--</span
+                  >
+                  µg/m³
+                </div>
+                <div>
+                  O3:
+                  <span
+                    id="o3"
+                    class="font-semibold text-slate-700 dark:text-slate-200"
+                    >--</span
+                  >
+                  µg/m³
+                </div>
+                <div>
+                  NO2:
+                  <span
+                    id="no2"
+                    class="font-semibold text-slate-700 dark:text-slate-200"
+                    >--</span
+                  >
+                  µg/m³
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <!-- Recommendation Card -->
+            <div
+              class="md:col-span-2 bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-100 dark:border-slate-700/50 flex flex-col justify-between"
+            >
+              <h4
+                class="font-semibold text-sm text-slate-400 flex items-center gap-1.5 mb-3"
+              >
+                <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+                Rekomendasi Aktivitas Harian
+              </h4>
+              <div
+                id="recommendationList"
+                class="grid grid-cols-3 gap-2 text-xs text-center"
+              ></div>
+            </div>
+
+            <div class="md:col-span-2 grid grid-cols-3 gap-3">
+              <div
+                class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/50 flex flex-col justify-center items-center text-center"
+              >
+                <i
+                  data-lucide="sun-medium"
+                  class="w-5 h-5 text-amber-500 mb-1"
+                ></i>
+                <p class="text-[10px] text-slate-400">Indeks UV</p>
+                <p id="uvIndex" class="text-sm font-bold mt-0.5">--</p>
+              </div>
+              <div
+                class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/50 flex flex-col justify-center items-center text-center"
+              >
+                <i
+                  data-lucide="sunrise"
+                  class="w-5 h-5 text-orange-500 mb-1"
+                ></i>
+                <p class="text-[10px] text-slate-400">Terbit</p>
+                <p id="sunrise" class="text-sm font-bold mt-0.5">--:--</p>
+              </div>
+              <div
+                class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/50 flex flex-col justify-center items-center text-center"
+              >
+                <i
+                  data-lucide="sunset"
+                  class="w-5 h-5 text-purple-500 mb-1"
+                ></i>
+                <p class="text-[10px] text-slate-400">Terbenam</p>
+                <p id="sunset" class="text-sm font-bold mt-0.5">--:--</p>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-100 dark:border-slate-700/50 shadow-sm"
+          >
+            <h3 class="font-semibold text-lg mb-4 flex items-center gap-2">
+              <i data-lucide="clock" class="text-blue-500"></i>
+              Prakiraan Cuaca Per Jam (24 Jam Ke Depan)
+            </h3>
+            <div
+              id="hourlyContainer"
+              class="flex gap-4 overflow-x-auto pb-2 pt-1"
+            ></div>
+          </div>
+
+          <div
+            class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-100 dark:border-slate-700/50 shadow-sm"
+          >
+            <div
+              class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4"
+            >
+              <h3 class="font-semibold text-lg flex items-center gap-2">
+                <i data-lucide="line-chart" class="text-blue-500"></i>
+                Prakiraan Suhu & Peluang Hujan 7 Hari
+              </h3>
+              <div
+                class="flex items-center gap-3 text-xs font-medium text-slate-500 dark:text-slate-400"
+              >
+                <span class="flex items-center gap-1"
+                  ><span
+                    class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"
+                  ></span>
+                  Suhu Max</span
+                >
+                <span class="flex items-center gap-1"
+                  ><span
+                    class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"
+                  ></span>
+                  Suhu Min</span
+                >
+                <span class="flex items-center gap-1"
+                  ><span
+                    class="w-2.5 h-2.5 rounded-sm bg-sky-400/50 inline-block"
+                  ></span>
+                  Peluang Hujan</span
+                >
+              </div>
+            </div>
+            <div class="h-72 relative">
+              <canvas id="forecastChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <footer
+      class="border-t border-slate-200 dark:border-slate-800 py-6 text-center text-xs text-slate-400 dark:text-slate-500"
+    >
+      <div
+        class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2"
+      >
+        <p>
+          Data Model: <strong>ECMWF</strong> & <strong>NOAA GFS</strong> via
+          Open-Meteo
+        </p>
+        <p>AQI Data: <strong>WAQI Project</strong> / Satellite Ensemble</p>
+      </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+  </body>
+</html>
