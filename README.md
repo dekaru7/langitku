@@ -1,24 +1,35 @@
-# 🌤️ Langitku
+# 🌤️ Langit Kita
 
-Sebuah website sederhana untuk menampilkan **informasi cuaca secara real-time** dengan tampilan modern, responsif, dan mudah digunakan langsung dari browser.
+**Langit Kita** adalah aplikasi web sederhana untuk menampilkan informasi cuaca secara **real-time** berdasarkan nama kota. Aplikasi ini dibangun menggunakan **HTML, CSS, dan Vanilla JavaScript** serta memanfaatkan **Weather API** untuk mengambil data cuaca secara langsung tanpa memerlukan backend.
 
 ## ✨ Fitur
 
-- 🌍 Pencarian cuaca berdasarkan nama kota
+- 🔍 Pencarian cuaca berdasarkan nama kota
 - 🌡️ Menampilkan suhu terkini
 - ☁️ Menampilkan kondisi cuaca
-- 💧 Informasi kelembapan udara
-- 💨 Kecepatan angin
-- 📍 Informasi lokasi
-- ⚡ Tampilan modern & responsif
-- 💻 Tidak memerlukan backend (HTML, CSS, JavaScript)
+- 💧 Menampilkan kelembapan udara
+- 💨 Menampilkan kecepatan angin
+- 📍 Menampilkan nama lokasi
+- 🖼️ Ikon cuaca dinamis sesuai kondisi
+- ⚡ Pengambilan data cuaca secara real-time
+- 📱 Desain modern, responsif, dan mudah digunakan
+
+---
+
+## 🛠️ Teknologi
+
+- HTML5
+- CSS3
+- Vanilla JavaScript
+- Fetch API
+- Weather API
 
 ---
 
 ## 📂 Struktur Project
 
 ```text
-langitku/
+langit-kita/
 │
 ├── index.html
 ├── css/
@@ -30,52 +41,34 @@ langitku/
 
 ---
 
-## 🚀 Cara Menjalankan
+## 🚀 Instalasi
 
-1. Clone repository
-
-```bash
-git clone https://github.com/dekaru7/langitku.git
-```
-
-2. Masuk ke folder project
+Clone repository:
 
 ```bash
-cd langitku
+git clone https://github.com/dekaru7/langit-kita.git
 ```
 
-3. Buka file `index.html` menggunakan browser.
+Masuk ke folder project:
+
+```bash
+cd langit-kita
+```
+
+Jalankan project menggunakan **Live Server** di Visual Studio Code atau buka file `index.html` langsung melalui browser.
 
 ---
 
-## 🛠️ Teknologi
+## 📋 Informasi Cuaca
 
-- HTML5
-- CSS3
-- Vanilla JavaScript
-- Weather API
-- Fetch API
+Aplikasi menampilkan informasi berikut:
 
----
-
-## 📸 Informasi Cuaca
-
-Aplikasi menampilkan informasi seperti:
-
-- ✅ Nama Kota
-- ✅ Suhu Saat Ini
-- ✅ Kondisi Cuaca
-- ✅ Kelembapan Udara
-- ✅ Kecepatan Angin
-- ✅ Ikon Cuaca
-
----
-
-## ⚠️ Catatan
-
-Project ini menggunakan **Weather API** untuk mengambil data cuaca secara real-time.
-
-Apabila penyedia API mengubah endpoint atau kebijakan aksesnya, beberapa fitur mungkin perlu diperbarui.
+- 🌍 Nama Kota
+- 🌡️ Suhu Saat Ini
+- ☁️ Kondisi Cuaca
+- 💧 Kelembapan Udara
+- 💨 Kecepatan Angin
+- 🖼️ Ikon Cuaca
 
 ---
 
@@ -84,15 +77,16 @@ Apabila penyedia API mengubah endpoint atau kebijakan aksesnya, beberapa fitur m
 - Responsive Design
 - Modern UI
 - Mobile Friendly
+- Desktop Friendly
 - User Friendly
 
 ---
 
-## 🤝 Kontribusi
+## ⚠️ Catatan
 
-Pull Request dan Issue sangat diterima.
-
-Jika menemukan bug atau memiliki ide pengembangan, silakan buat Issue terlebih dahulu.
+- Project ini menggunakan **Weather API** untuk mengambil data cuaca secara real-time.
+- Koneksi internet diperlukan agar aplikasi dapat mengambil data cuaca.
+- Jika penyedia API mengubah endpoint atau format respons, kode mungkin perlu diperbarui.
 
 ---
 
@@ -102,12 +96,11 @@ Project ini menggunakan lisensi **MIT**.
 
 ---
 
-## ❤️ Dukungan
+## ⭐ Dukungan
 
-Jika project ini bermanfaat, jangan lupa berikan ⭐ pada repository GitHub.
+Jika project ini bermanfaat, jangan lupa berikan ⭐ pada repository ini.
 
-Developer:
-**Devzii**
+Developer: **Devzii**
 
 ---
 
